@@ -25,15 +25,16 @@ export default function LoginPage() {
     const { login } = useAuth();
     const router = useRouter();
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const performLogin = async (loginEmail: string, loginPass: string) => {
         setIsLoading(true);
         setError(null);
-        
+        setEmail(loginEmail);
+        setPassword(loginPass);
+
         try {
             const formData = new URLSearchParams();
-            formData.append("username", email);
-            formData.append("password", password);
+            formData.append("username", loginEmail);
+            formData.append("password", loginPass);
 
             const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: "POST",
@@ -44,12 +45,12 @@ export default function LoginPage() {
             });
 
             if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.detail || "Failed to sign in");
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.detail || "Failed to sign in. Please verify credentials.");
             }
 
             const data = await response.json();
-            
+
             // fetch user data using token
             const userResponse = await fetch(`${API_BASE_URL}/auth/me`, {
                 headers: {
@@ -61,14 +62,27 @@ export default function LoginPage() {
                 throw new Error(errorData.detail || "Failed to fetch user profile");
             }
             const userData = await userResponse.json();
-            
+
             login(data.access_token, userData);
-            router.push("/dashboard");
+            if (userData.role === "admin") {
+                router.push("/admin");
+            } else {
+                router.push("/dashboard");
+            }
         } catch (err: any) {
-            setError(err.message || "An unexpected error occurred.");
+            if (err.name === "TypeError" && err.message?.includes("fetch")) {
+                setError(`Cannot connect to backend server at ${API_BASE_URL}. Please ensure the backend server is running on port 8000.`);
+            } else {
+                setError(err.message || "An unexpected error occurred.");
+            }
         } finally {
             setIsLoading(false);
         }
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await performLogin(email, password);
     };
 
     return (
@@ -157,31 +171,25 @@ export default function LoginPage() {
                 <div className="grid grid-cols-3 gap-2">
                     <button
                         type="button"
-                        onClick={() => {
-                            setEmail("admin@example.com");
-                            setPassword("password");
-                        }}
-                        className="rounded-xl border border-purple-200 bg-purple-50/70 py-1.5 px-2 text-center text-xs font-semibold text-purple-700 hover:bg-purple-100 transition"
+                        disabled={isLoading}
+                        onClick={() => performLogin("admin@example.com", "password")}
+                        className="rounded-xl border border-purple-200 bg-purple-50/70 py-1.5 px-2 text-center text-xs font-semibold text-purple-700 hover:bg-purple-100 disabled:opacity-50 transition"
                     >
                         Admin
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setEmail("tech@example.com");
-                            setPassword("password");
-                        }}
-                        className="rounded-xl border border-emerald-200 bg-emerald-50/70 py-1.5 px-2 text-center text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                        disabled={isLoading}
+                        onClick={() => performLogin("tech@example.com", "password")}
+                        className="rounded-xl border border-emerald-200 bg-emerald-50/70 py-1.5 px-2 text-center text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 transition"
                     >
                         Technician
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setEmail("sarah.mitchell@example.com");
-                            setPassword("password");
-                        }}
-                        className="rounded-xl border border-blue-200 bg-blue-50/70 py-1.5 px-2 text-center text-xs font-semibold text-blue-700 hover:bg-blue-100 transition"
+                        disabled={isLoading}
+                        onClick={() => performLogin("sarah.mitchell@example.com", "password123")}
+                        className="rounded-xl border border-blue-200 bg-blue-50/70 py-1.5 px-2 text-center text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition"
                     >
                         Engineer
                     </button>

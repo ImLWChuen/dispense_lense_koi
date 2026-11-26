@@ -23,3 +23,7 @@ venv = ".venv"
 include = ["backend"]
 extraPaths = [".", "backend"]
 pythonpath = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = [".", "backend"]

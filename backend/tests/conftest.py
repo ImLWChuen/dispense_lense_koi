@@ -11,7 +11,14 @@ targets a non-disposable database, or targets the development database.
 from __future__ import annotations
 
 import os
+from pathlib import Path
+import sys
 from typing import Final
+
+# Ensure backend directory is in sys.path for test runner execution from root
+_BACKEND_DIR = str(Path(__file__).resolve().parent.parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
 
 import pytest
 
