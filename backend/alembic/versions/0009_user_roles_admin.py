@@ -68,46 +68,52 @@ def upgrade() -> None:
     conn.execute(
         text(
             """
-            UPDATE users
+            INSERT INTO users (id, email, hashed_password, first_name, last_name, role, department, is_active)
+            VALUES ('usr-admin-01', 'admin@example.com', '$2b$12$uZOtfkg9LLisgEWpzQBlv.GpgBo0.SPKBlt2DMhHFXcnN2m06ZSz.', 'System', 'Admin', 'admin', 'Executive & Operations Oversight', true)
+            ON CONFLICT (email) DO UPDATE
             SET role = 'admin',
-                first_name = COALESCE(first_name, 'System'),
-                last_name = COALESCE(last_name, 'Admin'),
-                department = 'Executive & Operations Oversight'
-            WHERE email = 'admin@example.com'
+                first_name = COALESCE(users.first_name, 'System'),
+                last_name = COALESCE(users.last_name, 'Admin'),
+                department = 'Executive & Operations Oversight';
             """
         )
     )
     conn.execute(
         text(
             """
-            UPDATE users
+            INSERT INTO users (id, email, hashed_password, first_name, last_name, role, department, is_active)
+            VALUES ('usr-tech-01', 'tech@example.com', '$2b$12$uZOtfkg9LLisgEWpzQBlv.GpgBo0.SPKBlt2DMhHFXcnN2m06ZSz.', 'Alex', 'Chen', 'technician', 'SMT Line 1 - Dispensing', true)
+            ON CONFLICT (email) DO UPDATE
             SET role = 'technician',
-                first_name = COALESCE(first_name, 'Alex'),
-                last_name = COALESCE(last_name, 'Chen'),
-                department = 'SMT Line 1 - Dispensing'
-            WHERE email = 'tech@example.com'
+                first_name = COALESCE(users.first_name, 'Alex'),
+                last_name = COALESCE(users.last_name, 'Chen'),
+                department = 'SMT Line 1 - Dispensing';
             """
         )
     )
     conn.execute(
         text(
             """
-            UPDATE users
+            INSERT INTO users (id, email, hashed_password, first_name, last_name, role, department, is_active)
+            VALUES ('usr-viewer-01', 'viewer@example.com', '$2b$12$uZOtfkg9LLisgEWpzQBlv.GpgBo0.SPKBlt2DMhHFXcnN2m06ZSz.', 'Marcus', 'Vance', 'viewer', 'Quality Audit & Compliance', true)
+            ON CONFLICT (email) DO UPDATE
             SET role = 'viewer',
-                first_name = COALESCE(first_name, 'Marcus'),
-                last_name = COALESCE(last_name, 'Vance'),
-                department = 'Quality Audit & Compliance'
-            WHERE email = 'viewer@example.com'
+                first_name = COALESCE(users.first_name, 'Marcus'),
+                last_name = COALESCE(users.last_name, 'Vance'),
+                department = 'Quality Audit & Compliance';
             """
         )
     )
     conn.execute(
         text(
             """
-            UPDATE users
+            INSERT INTO users (id, email, hashed_password, first_name, last_name, role, department, is_active)
+            VALUES ('usr-engineer-01', 'sarah.mitchell@example.com', '$2b$12$Zp7BBSvf6WMWJwMlEqQBnetvwWOO.XepMF2sGn34nRFafHdSltPWK', 'Sarah', 'Mitchell', 'engineer', 'Process Engineering', true)
+            ON CONFLICT (email) DO UPDATE
             SET role = 'engineer',
-                department = 'Process Engineering'
-            WHERE email = 'sarah.mitchell@example.com'
+                first_name = COALESCE(users.first_name, 'Sarah'),
+                last_name = COALESCE(users.last_name, 'Mitchell'),
+                department = 'Process Engineering';
             """
         )
     )
